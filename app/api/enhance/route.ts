@@ -4,46 +4,59 @@ export async function POST(req: Request) {
   let originalText = "New Task";
 
   try {
+    const apiKey = process.env.GOOGLE_API_KEY;
     const body = await req.json();
     originalText = body.text || "New Task";
 
-    // AI logic ko simulate karne ke liye rules
-    const lowerText = originalText.toLowerCase();
-    let refinedTitle = originalText;
-    let priority = "Medium";
+    if (!apiKey) throw new Error("API_KEY_MISSING");
 
-    // Smart Priority Logic
-    if (lowerText.match(/urgent|asap|important|today|now|immediately/)) {
-      priority = "High";
-    } else if (lowerText.match(/later|maybe|sometime|low/)) {
-      priority = "Low";
+    // FIX: Using v1beta with gemini-1.5-flash (Standard for New Keys)
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: `Act as a professional productivity assistant. 
+              Rewrite this task title to be professional and clear. 
+              Suggest a priority (Low, Medium, or High).
+              Task: "${originalText}"
+              Respond strictly in JSON format: {"title": "...", "priority": "..."}`
+            }]
+          }]
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (data.error) {
+      // Agar ab bhi 404 aaye, toh humein error detail dekhni hogi
+      console.error("Google Error Detail:", data.error);
+      throw new Error(data.error.message);
     }
 
-    // Smart Title Refinement (Simple Logic)
-    if (lowerText.includes("milk")) {
-      refinedTitle = "Purchase fresh milk from store";
-    } else if (lowerText.includes("market")) {
-      refinedTitle = "Visit market for essential supplies";
-    } else if (lowerText.includes("call")) {
-      refinedTitle = "Initiate professional call with contact";
-    } else {
-      // General professional formatting
-      refinedTitle = originalText.charAt(0).toUpperCase() + originalText.slice(1);
+    if (data.candidates?.[0]?.content?.parts?.[0]?.text) {
+      const aiText = data.candidates[0].content.parts[0].text;
+      const jsonMatch = aiText.match(/\{[\s\S]*\}/);
+      
+      if (jsonMatch && jsonMatch[0]) {
+        return NextResponse.json(JSON.parse(jsonMatch[0]));
+      }
     }
-
-    // AI ki tarah thoda delay dena taake user ko lage AI kaam kar raha hai
-    await new Promise(resolve => setTimeout(resolve, 800));
-
-    return NextResponse.json({
-      title: refinedTitle,
-      priority: priority,
-      status: "smart_mode"
-    });
+    
+    throw new Error("Invalid Format");
 
   } catch (error: any) {
+    console.error("Final AI Attempt Error:", error.message);
+    
+    // Fallback: Agar Google phir bhi fail ho, toh application na ruke
     return NextResponse.json({ 
-      title: originalText, 
-      priority: "Medium" 
+      title: originalText.charAt(0).toUpperCase() + originalText.slice(1), 
+      priority: "Medium",
+      status: "simple_mode"
     });
   }
 }
