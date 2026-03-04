@@ -13,8 +13,8 @@ import {
   Search, 
   Sparkles, 
   Zap,
-  Menu, // Mobile Menu icon
-  X     // Close icon
+  Menu, 
+  X 
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -23,7 +23,7 @@ export default function Dashboard() {
   const { tasks } = useTasks();
   const [filter, setFilter] = useState<FilterType>("all");
   const [search, setSearch] = useState("");
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false); // Mobile Drawer State
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const aiSuggestions = tasks
     .filter(t => !t.isCompleted && t.priority === "High")
@@ -53,7 +53,7 @@ export default function Dashboard() {
     <button
       onClick={() => {
         setFilter(id);
-        setIsSidebarOpen(false); // Mobile par click hote hi drawer band ho jaye
+        setIsSidebarOpen(false);
       }}
       className={cn(
         "flex w-full items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300",
@@ -80,7 +80,6 @@ export default function Dashboard() {
       
       {/* 1. Sidebar (Mobile Drawer + Desktop Sidebar) */}
       <>
-        {/* Mobile Overlay */}
         {isSidebarOpen && (
           <div 
             className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] lg:hidden"
@@ -99,7 +98,6 @@ export default function Dashboard() {
               </div>
               <h1 className="text-xl font-bold tracking-tight">SmartTodo</h1>
             </div>
-            {/* Mobile Close Button */}
             <button className="lg:hidden p-2" onClick={() => setIsSidebarOpen(false)}>
               <X className="w-6 h-6" />
             </button>
@@ -121,22 +119,23 @@ export default function Dashboard() {
       {/* 2. Main Content */}
       <section className="flex-1 overflow-y-auto flex flex-col">
         
-        {/* Mobile Navbar: Sirf LG screen se neeche dikhega */}
-        <header className="lg:hidden flex items-center justify-between p-4 border-b bg-card">
-          <div className="flex items-center gap-2">
-            <ListTodo className="w-6 h-6 text-indigo-600" />
-            <span className="font-bold">SmartTodo</span>
+        {/* Mobile Navbar: Branded with Logo and ListTodo Icon */}
+        <header className="lg:hidden flex items-center justify-between p-4 border-b bg-card sticky top-0 z-30">
+          <div className="flex items-center gap-3">
+            <div className="bg-indigo-600 p-1.5 rounded-lg shadow-indigo-500/20 shadow-sm">
+              <ListTodo className="w-5 h-5 text-white" />
+            </div>
+            <h1 className="text-lg font-bold tracking-tight">SmartTodo</h1>
           </div>
           <button 
             onClick={() => setIsSidebarOpen(true)}
-            className="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600"
+            className="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 active:scale-95 transition-transform"
           >
             <Menu className="w-6 h-6" />
           </button>
         </header>
 
         <div className="p-4 md:p-10 max-w-3xl mx-auto w-full flex-1">
-          {/* Main Header */}
           <header className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               <h2 className="text-3xl font-extrabold tracking-tight">
@@ -159,7 +158,6 @@ export default function Dashboard() {
             </div>
           </header>
 
-          {/* AI Focus Card */}
           {aiSuggestions.length > 0 && (
             <div className="mb-8 p-6 bg-gradient-to-br from-indigo-600 to-purple-700 rounded-2xl text-white shadow-xl shadow-indigo-500/10 relative overflow-hidden group">
               <div className="absolute -right-4 -top-4 opacity-10 group-hover:scale-110 transition-transform duration-500">
